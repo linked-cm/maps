@@ -1,0 +1,67 @@
+{
+  "name": "@serve-earth/maps",
+  "description": "MapLibre and PMTiles utilities: basemap resolution, place palettes, clustering, choropleth, globe and cinematic camera",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "lib/esm/index.js",
+  "module": "lib/esm/index.js",
+  "types": "index.d.ts",
+  "license": "MIT",
+  "linkedPackage": true,
+  "files": [
+    "lib",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig-esm.json --emitDeclarationOnly && esbuild src/index.ts src/globe.ts src/placePalette.ts src/choropleth.ts src/cinema.ts src/classify.ts src/cluster.ts src/recolor.ts src/countries.ts --bundle --splitting --format=esm --platform=browser --outdir=lib/esm --sourcemap --external:maplibre-gl --external:pmtiles --log-level=warning",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "exports": {
+    ".": {
+      "types": "./lib/esm/index.d.ts",
+      "import": "./lib/esm/index.js"
+    },
+    "./*": {
+      "types": "./lib/esm/*.d.ts",
+      "import": "./lib/esm/*.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "*": [
+        "lib/esm/*"
+      ]
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.1",
+    "esbuild": "^0.25.12",
+    "maplibre-gl": "^5.24.0",
+    "pmtiles": "^4.4.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/serve-earth/maps.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "packageManager": "npm@11.20.0",
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true
+  },
+  "peerDependencies": {
+    "maplibre-gl": "^5.24.0",
+    "pmtiles": "^4.4.1"
+  }
+}
