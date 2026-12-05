@@ -94,8 +94,8 @@ CI (`gh pr checks 2`): `checks / Build & Test` pass (21 s, the required check);
   "Later".
 - **Small, not done here:** `scripts/generate-countries.mjs` still defaults its output to the
   monorepo path `packages/maps/src/countries110m.generated.ts`; `src/index.ts` comments still
-  say `@_linked/maps`; `.npmignore` is redundant next to `files`. Home: this repo, next patch
-  release.
+  say `@_linked/maps`; `.npmignore` is redundant next to `files`. Home:
+  [docs/backlog/001-follow-ups.md](../backlog/001-follow-ups.md), next patch release.
 - **AGENTS.md** as in calendar is not added. Renovate is already active on the repo through
   the org (its Dependency Dashboard is issue #1). Home: this repo, when wanted.
 
