@@ -62,7 +62,8 @@ Also checked: `git diff main -- src tests scripts tsconfig*.json vitest.config.t
 `recolor`) and their chunks do not import `maplibre-gl` or `pmtiles`, as the README says
 (`grep` over `lib/esm`, and `import('./lib/esm/cluster.js')` in Node).
 
-CI (`gh pr checks`): see the PR's checks; `checks / Build & Test` is the required check.
+CI (`gh pr checks 2`): `checks / Build & Test` pass (21 s, the required check);
+`checks / Check for changeset` pass (7 s).
 
 ### Deviations
 
@@ -95,8 +96,8 @@ CI (`gh pr checks`): see the PR's checks; `checks / Build & Test` is the require
   monorepo path `packages/maps/src/countries110m.generated.ts`; `src/index.ts` comments still
   say `@_linked/maps`; `.npmignore` is redundant next to `files`. Home: this repo, next patch
   release.
-- **Renovate / AGENTS.md** as in calendar are not added. Home: this repo, when the owner wants
-  dependency PRs here.
+- **AGENTS.md** as in calendar is not added. Renovate is already active on the repo through
+  the org (its Dependency Dashboard is issue #1). Home: this repo, when wanted.
 
 ## Details
 
