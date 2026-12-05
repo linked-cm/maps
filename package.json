@@ -1,5 +1,5 @@
 {
-  "name": "@serve-earth/maps",
+  "name": "@linked.cm/maps",
   "description": "MapLibre and PMTiles utilities: basemap resolution, place palettes, clustering, choropleth, globe and cinematic camera",
   "version": "0.1.0",
   "type": "module",
@@ -37,6 +37,8 @@
     }
   },
   "devDependencies": {
+    "@changesets/changelog-github": "^1.0.0",
+    "@changesets/cli": "^3.0.0",
     "@types/node": "^24.19.1",
     "esbuild": "^0.25.12",
     "maplibre-gl": "^5.24.0",
@@ -46,11 +48,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/serve-earth/maps.git"
+    "url": "git+https://github.com/linked-cm/maps.git"
+  },
+  "homepage": "https://github.com/linked-cm/maps#readme",
+  "bugs": {
+    "url": "https://github.com/linked-cm/maps/issues"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
-    "access": "restricted"
+    "access": "public"
   },
   "packageManager": "npm@11.20.0",
   "engines": {
@@ -63,5 +68,13 @@
   "peerDependencies": {
     "maplibre-gl": "^5.24.0",
     "pmtiles": "^4.4.1"
-  }
+  },
+  "keywords": [
+    "maplibre",
+    "pmtiles",
+    "maps",
+    "choropleth",
+    "clustering",
+    "openstreetmap"
+  ]
 }

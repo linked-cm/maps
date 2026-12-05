@@ -1,87 +1,110 @@
-# `@serve-earth/maps`
+# `@linked.cm/maps`
 
-Portable, framework-agnostic mapping utilities.
+Framework-agnostic map utilities on [MapLibre GL](https://maplibre.org/) and
+[PMTiles](https://docs.protomaps.com/pmtiles/): basemap resolution, place palettes, clustering,
+choropleths, a globe and a cinematic camera.
 
-MIT, and the history runs in a circle: this core was extracted FROM Serve into Create Now as
-`@_linked/maps`, where it is `private: true` and has never been published. Serve consumed it as a
-vendored, lib-only copy with its `src/` stripped — which meant nobody could fix a maps bug from
-Serve. This is that source, back under its own roof and publishable.
+```sh
+npm install @linked.cm/maps maplibre-gl pmtiles
+```
 
-**Where it belongs eventually:** linked-cm, as `@linked.cm/maps`. The code is generic, which by
-Serve plan 047's rule ("open, generic code goes to linked-cm; Serve-proprietary goes to serve-earth")
-is linked-cm's. It is here for now because a linked-cm release needs a repo under that org plus an
-npm trusted-publisher entry, which are org-admin steps. Moving it later is a rename and a republish —
-plan 047 did exactly that for schedule and core.
+## What is in it
 
-The package owns the shared MapLibre GL + PMTiles core:
+- `createLinkedMap(container, options)`: a MapLibre map wrapper with markers, point picking,
+  fit/fly controls, user-move events, live style swaps, a classified place overlay and a
+  reusable choropleth with hover.
+- `resolveStyle({ styleUrl, pmtilesUrl, palette })`: basemap resolution. Your own style, or
+  your own PMTiles archive under the OpenFreeMap cartography, with a key-free fallback.
+- `recolorStyle` and colour helpers: recolour a basemap from a palette of theme tokens.
+- Pure helpers with no browser dependency: pixel clustering (`clusterByPixels`),
+  OpenStreetMap tag classification, place palettes and choropleth expressions. The main entry
+  re-exports them; import a subpath (`@linked.cm/maps/cluster`, `/classify`, `/placePalette`,
+  `/choropleth`, `/recolor`) to use them without loading MapLibre, on the server for example.
+- Subpaths, loaded only when imported:
+  - `@linked.cm/maps/globe`: `createImpactGlobe`, a globe with dots;
+  - `@linked.cm/maps/cinema`: `createGameBoardStage`, a map stage with scripted camera moves;
+  - `@linked.cm/maps/countries`: `COUNTRIES_110M`, Natural Earth 1:110m country outlines.
 
-- a resilient MapLibre map wrapper with markers, picking, fit/fly controls,
-  themed style recoloring, reusable choropleths, and optional classified
-  GeoJSON overlays;
-- PMTiles protocol registration and a self-hosted-style/PMTiles resolver with a
-  key-free OpenFreeMap fallback;
-- globe and cinematic map stages;
-- pure clustering, OSM classification, and place-palette helpers.
+React components stay in the consuming app: their theme hooks, loading states and domain
+overlays are product-specific.
 
-React components remain in consuming apps because their theme hooks, loading
-states, and domain overlays are product-specific. Import MapLibre's stylesheet
-once in the consuming client:
+## Use
+
+Import MapLibre's stylesheet once in the client:
 
 ```ts
 import 'maplibre-gl/dist/maplibre-gl.css';
 ```
 
-Then load the browser-only core dynamically when SSR is enabled:
+The main entry imports `maplibre-gl`, which needs `window` and WebGL, so load it in the
+browser only (a dynamic import when your app renders on the server):
 
 ```ts
-const { createLinkedMap, resolveStyle } = await import('@serve-earth/maps');
+const { createLinkedMap, resolveStyle } = await import('@linked.cm/maps');
 const style = await resolveStyle({ pmtilesUrl, styleUrl });
 const map = createLinkedMap(container, { style });
 ```
 
-Country boundaries are a separate subpath so applications only load the data
-when needed:
+Country outlines for a choropleth:
 
 ```ts
-const { COUNTRIES_110M } = await import('@_linked/maps/countries');
-map.setChoropleth(COUNTRIES_110M, [{ id: 'PT', value: 72 }], {
-  color: '#00a8b8',
-});
+const { COUNTRIES_110M } = await import('@linked.cm/maps/countries');
+map.setChoropleth(COUNTRIES_110M, [{ id: 'PT', value: 72 }], { color: '#00a8b8' });
 ```
 
-The rendered map must retain visible OpenStreetMap attribution. The exported
-wrapper leaves attribution presentation to the consuming app so it can remain
-legible in each product shell.
+The rendered map must keep a visible OpenStreetMap attribution (ODbL). The wrapper turns
+MapLibre's attribution control off and leaves the credit to the app, so it stays legible in
+the app's own layout.
 
-## `"types": "index.d.ts"` is correct — do not "fix" it
+## Tiles are the app's, not the package's
 
-`package.json` declares `"types": "index.d.ts"` and there is no `index.d.ts` in the package. That
-is deliberate. `typesVersions: {"*": {"*": ["lib/esm/*"]}}` is applied by TypeScript to the `types`
-field as well, so `index.d.ts` resolves to `lib/esm/index.d.ts`.
+The package renders maps; it owns no tiles and names no app's tile server. The app passes its
+basemap in:
 
-Writing `"types": "lib/esm/index.d.ts"` applies the mapping a second time and asks for
-`lib/esm/lib/esm/index.d.ts`, which **breaks** `node10` resolution. That regression was introduced
-once already (by [backlog-072](../../docs/backlog/072-types-field-points-at-a-file-that-does-not-exist.md),
-since rewritten to record the correction) and reverted. Verify with `ts.resolveModuleName` under
-both `node10` and `bundler`, not by looking for the file on disk.
+| Option | Effect |
+|---|---|
+| `styleUrl` | A full MapLibre style JSON you host. Used as-is, or fetched and recoloured when a `palette` is given. |
+| `pmtilesUrl` | Your PMTiles archive (OpenMapTiles schema). The OpenFreeMap `positron` style is fetched and its vector source is pointed at `pmtiles://<pmtilesUrl>`. |
+| neither | The key-free OpenFreeMap `positron` style (`https://tiles.openfreemap.org/styles/positron`). |
 
-## The basemap is the APP's, not this package's
+With `pmtilesUrl`, the archive is probed first with a short range request; if it is
+unreachable (network, CORS, storage outage) the map keeps OpenFreeMap's tiles instead of
+rendering blank. Glyphs and sprites still come from OpenFreeMap; self-host those too if you
+need the map fully offline.
 
-This package renders maps. It does not own any. `resolveStyle({ pmtilesUrl, styleUrl })` takes both
-from the caller, probes the self-hosted PMTiles with a range request, and falls back to the key-free
-OpenFreeMap `positron` basemap if they are unreachable — so a blocked network cannot blank a live map.
+Keep the URLs in the app's configuration, resolved at runtime, so repointing a basemap is one
+value and no code change. A self-hosted extract often omits properties OpenFreeMap's tiles
+always carry, so whenever `resolveStyle` fetches a style (a `pmtilesUrl` or a `palette` is
+given) it guards each numeric comparison in the layer filters with a `has` check: a missing
+property means "no match" rather than an expression error.
 
-That split matters because an app's own basemap is usually enriched with its own data. Serve's is:
-`SERVE_PMTILES_URL` (`src/config/mapEnv.ts`), today `https://maps.serve.community/basemap.pmtiles`,
-resolved at RUNTIME so repointing it is one value and no code change. `hardenNullComparisons` exists
-for exactly this case — a self-hosted extract omits properties OpenFreeMap's tiles always carry, and
-an unguarded `[">=", ["get", "admin_level"], 3]` throws on any feature that lacks them.
+## `maplibre-gl` and `pmtiles` are peers
 
-So: enrich the tiles, keep the renderer generic.
+Both are `peerDependencies` and stay external to the build. Bundled in, an app that also
+installs MapLibre (most do, for the stylesheet) would run two copies: two workers, two
+RTL-plugin registries and the duplicate code.
 
-## maplibre-gl and pmtiles are PEERS
+## `"types": "index.d.ts"` is correct
 
-They are `peerDependencies`, and the build leaves them external (`--external:`). Bundled in, a
-consumer that also installs maplibre — Serve does, and imports its stylesheet directly — runs two
-copies: two workers, two RTL-plugin registries, and the duplicate code to go with them. Marking them
-external took the published output from 7.8 MB over 42 files to 1.0 MB over 14.
+`package.json` declares `"types": "index.d.ts"` and the package has no `index.d.ts`. That is
+deliberate: TypeScript applies `typesVersions` (`{"*": {"*": ["lib/esm/*"]}}`) to the `types`
+field too, so `index.d.ts` resolves to `lib/esm/index.d.ts`. Writing
+`"types": "lib/esm/index.d.ts"` applies the mapping twice and breaks `node10` resolution.
+Check a change here with `ts.resolveModuleName` under both `node10` and `bundler`.
+
+## Development
+
+```sh
+npm ci
+npm run build      # lib/esm: declarations (tsc) and ESM bundles (esbuild)
+npm run typecheck
+npm test
+```
+
+Releases go through [changesets](https://github.com/changesets/changesets): add one with
+`npx changeset` in any PR that changes the published package.
+
+## Licence
+
+MIT. Map data © OpenStreetMap contributors (ODbL); country outlines from Natural Earth
+(public domain).
